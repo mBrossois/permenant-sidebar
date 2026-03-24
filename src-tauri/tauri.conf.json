@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "permanent-sidebar",
+  "version": "0.1.0",
+  "identifier": "com.markdeneutbrossois.permanent-sidebar",
+  "build": {
+    "beforeDevCommand": "bun run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "bun run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+      "macOSPrivateApi": true,
+      "windows": [
+        {
+          "title": "permanent-sidebar",
+          "width": 96,
+          "height": 316,
+          "x": 0,
+          "y": 100,
+          "alwaysOnTop": true,
+          "transparent": true,
+          "decorations": false,
+          "resizable": false,
+          "closable": false,
+          "skipTaskbar": true,
+          "shadow": false
+        }
+      ]
+  },
+  "bundle": {
+    "macOS": {
+      "minimumSystemVersion": "10.13",
+       "infoPlist": "Info.plist" 
+    },
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
