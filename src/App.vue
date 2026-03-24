@@ -22,9 +22,9 @@ async function closeSidebar() {
 <template>
   <main class="container" @mouseleave="closeSidebar">
     <div class="hover-bar" @mouseenter="openSidebar"/>
-    <div class="sidebar" :class="sidebarAnimation">
+    <!-- <div class="sidebar" :class="sidebarAnimation"> -->
       
-    </div>
+    <!-- </div> -->
   </main>
 </template>
 
@@ -49,9 +49,9 @@ async function closeSidebar() {
 }
 
 .hover-bar {
-  position: absolute;
-  top: 40px;
-  right: 48px;
+  /* position: absolute;
+  top: 40px; */
+  /* right: 48px; */
   width: 2px;
   height: 48px;
   background-color: #67FFDE;

@@ -14,10 +14,8 @@
       "windows": [
         {
           "title": "permanent-sidebar",
-          "width": 96,
-          "height": 316,
-          "x": 0,
-          "y": 100,
+          "width": 2,
+          "height": 48,
           "alwaysOnTop": true,
           "transparent": true,
           "decorations": false,

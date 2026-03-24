@@ -5,6 +5,16 @@ use tauri::Emitter;
 use tauri::Manager;
 use mouse_position::mouse_position::Mouse;
 
+fn set_window_position(webview_window: &tauri::WebviewWindow, monitor: &tauri::Monitor, scale_factor: f64) -> tauri::Result<()> {
+    let screen_width = monitor.size().width;
+    let win_width = (2.0 * scale_factor) as u32;
+    webview_window.set_position(tauri::PhysicalPosition::new(
+        (screen_width as u32 - win_width) as i32,
+        200,
+    ))?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
         .on_window_event(|window, event| {
@@ -17,6 +27,7 @@ fn main() {
             let is_open = false;
             let app_handle = app.handle().clone();
             let window = app.get_webview_window("main").unwrap();
+            let window_clone = window.clone(); // clone before the thread
             let monitor = window.current_monitor().unwrap().unwrap();
             let scale_factor = monitor.scale_factor();
             let screen_width = monitor.size().width as f64 / scale_factor;
@@ -32,7 +43,7 @@ fn main() {
                 height: u32,
             }
             let size_side_panel = Size {width: 48, height: 316};
-
+            set_window_position(&window_clone, &monitor, scale_factor);
             loop {
                 match Mouse::get_mouse_position() {
                     Mouse::Position { x, y} => {
@@ -57,15 +68,8 @@ fn main() {
                     }
                 }
                 std::thread::sleep(std::time::Duration::from_millis(50));
-            }
-        });
-
-            let screen_width = monitor.size().width;
-            let win_width = (48 as f64 * scale_factor) as u32;
-            window.set_position(tauri::PhysicalPosition::new(
-                (screen_width - win_width) as i32,
-                200
-            ))?;
+                }
+            });
 
             window.on_window_event(move |event| {
                 match event {
