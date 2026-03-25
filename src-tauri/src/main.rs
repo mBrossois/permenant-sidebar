@@ -5,16 +5,6 @@ use tauri::Emitter;
 use tauri::Manager;
 use mouse_position::mouse_position::Mouse;
 
-fn set_window_position(webview_window: &tauri::WebviewWindow, monitor: &tauri::Monitor, scale_factor: f64) -> tauri::Result<()> {
-    let screen_width = monitor.size().width;
-    let win_width = (2.0 * scale_factor) as u32;
-    webview_window.set_position(tauri::PhysicalPosition::new(
-        (screen_width as u32 - win_width) as i32,
-        200,
-    ))?;
-    Ok(())
-}
-
 fn main() {
     tauri::Builder::default()
         .on_window_event(|window, event| {
@@ -30,9 +20,11 @@ fn main() {
             let window_clone = window.clone(); // clone before the thread
             let monitor = window.current_monitor().unwrap().unwrap();
             let scale_factor = monitor.scale_factor();
-            let screen_width = monitor.size().width as f64 / scale_factor;
+            let sceen_width_no_scale = monitor.size().width as f64;
+            let screen_width = sceen_width_no_scale / scale_factor;
 
             window.set_always_on_top(true)?;
+            window.set_ignore_cursor_events(true)?;
 
             std::thread::spawn(move || {
             let mut last_mouse_x_initial = false;
@@ -43,7 +35,7 @@ fn main() {
                 height: u32,
             }
             let size_side_panel = Size {width: 48, height: 316};
-            set_window_position(&window_clone, &monitor, scale_factor);
+            // set_window_position(&window_clone, &monitor, scale_factor, 2);
             loop {
                 match Mouse::get_mouse_position() {
                     Mouse::Position { x, y} => {
@@ -53,12 +45,19 @@ fn main() {
                         let mouse_y = y > pos_y_hover_bar && y < height_hover_bar + pos_y_hover_bar ;
 
                         if(!is_open && mouse_x_initial != last_mouse_x_initial && mouse_y != last_mouse_y_initial) {
+                            let _ = app_handle.emit("mouse-at-edge", mouse_x_initial);
 
-                            let Some(window) = app_handle.get_webview_window("main") else {
-                                std::thread::sleep(std::time::Duration::from_millis(50));
-                                continue;
-                            };
-                            let _ = window.emit("mouse-at-edge", mouse_x_initial);
+                            // Restore normal interaction
+                            if let Err(e) = window_clone.set_ignore_cursor_events(false) {
+                                eprintln!("Failed to set cursor events: {}", e);
+                            }
+
+                            // Force the window to have focus
+                            if let Err(e) = window_clone.set_focus() {
+                                eprintln!("Failed to set focus: {}", e);
+                            }
+                            
+
                             last_mouse_x_initial = mouse_x_initial; 
                             last_mouse_y_initial = mouse_y;
                         }
@@ -70,6 +69,12 @@ fn main() {
                 std::thread::sleep(std::time::Duration::from_millis(50));
                 }
             });
+
+
+            window.set_position(tauri::PhysicalPosition::new(
+                (sceen_width_no_scale - 320.0 * scale_factor) as i32,
+                280,
+            ))?;
 
             window.on_window_event(move |event| {
                 match event {

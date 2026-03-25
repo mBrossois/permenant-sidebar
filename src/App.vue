@@ -10,21 +10,21 @@ listen('mouse-at-edge', (event) => {
 const sidebarAnimation = ref('')
 
 function openSidebar() {
-  sidebarAnimation.value = 'animate-in'
+  sidebarAnimation.value = 'animate-sidepanel-in'
 } 
 
 async function closeSidebar() {
-   sidebarAnimation.value = 'animate-out'
-   setTimeout(() => {invoke("close_sidepanel")}, 200)
+   sidebarAnimation.value = 'animate-sidepanel-out'
+   await invoke("close_sidepanel")
 }
 </script>
 
 <template>
-  <main class="container" @mouseleave="closeSidebar">
-    <div class="hover-bar" @mouseenter="openSidebar"/>
-    <!-- <div class="sidebar" :class="sidebarAnimation"> -->
+  <main class="container" :class="sidebarAnimation">
+    <div class="hover-bar"/>
+    <div class="sidebar" @mouseleave="closeSidebar">
       
-    <!-- </div> -->
+    </div>
   </main>
 </template>
 
@@ -49,17 +49,18 @@ async function closeSidebar() {
 }
 
 .hover-bar {
-  /* position: absolute;
-  top: 40px; */
-  /* right: 48px; */
+  position: absolute;
+  right: 0;
+  top: 0;
   width: 2px;
   height: 48px;
   background-color: #67FFDE;
+  transition: right ease-in-out 100ms;
 }
 
 .sidebar {
   position: absolute;
-  right: 0;
+  right: -50px;
   top: 0;
   width: 48px;
   height: 316px;
@@ -69,11 +70,19 @@ async function closeSidebar() {
   transition: right ease-in-out 200ms;
 }
 
-.sidebar.animate-in {
-  right: 48px;
+.container.animate-sidepanel-in .sidebar {
+  right: 0;
 }
 
-.sidebar.animate-out {
+.container.animate-sidepanel-out .sidebar {
+  right: -50px;
+}
+
+.container.animate-sidepanel-in .hover-bar {
+  right: -10px;
+}
+
+.container.animate-sidepanel-out .hover-bar {
   right: 0;
 }
 </style>
