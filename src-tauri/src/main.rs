@@ -4,9 +4,19 @@
 use tauri::Emitter;
 use tauri::Manager;
 use mouse_position::mouse_position::Mouse;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static IS_OPEN: AtomicBool = AtomicBool::new(false);
+
+#[tauri::command]
+fn close_sidepanel() {
+    IS_OPEN.store(false, Ordering::Relaxed);
+    println!("Closing sidepanel");
+}
 
 fn main() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![close_sidepanel])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
@@ -14,7 +24,6 @@ fn main() {
             }
         })
         .setup(|app| {
-            let is_open = false;
             let app_handle = app.handle().clone();
             let window = app.get_webview_window("main").unwrap();
             let window_clone = window.clone(); // clone before the thread
@@ -27,9 +36,6 @@ fn main() {
             window.set_ignore_cursor_events(true)?;
 
             std::thread::spawn(move || {
-            let mut last_mouse_x_initial = false;
-            let mut last_mouse_y_initial = false;
-
             struct Size {
                 width: u32,
                 height: u32,
@@ -44,7 +50,9 @@ fn main() {
                         let mouse_x_initial = x as f64 >= screen_width - 5.0;
                         let mouse_y = y > pos_y_hover_bar && y < height_hover_bar + pos_y_hover_bar ;
 
-                        if(!is_open && mouse_x_initial != last_mouse_x_initial && mouse_y != last_mouse_y_initial) {
+                        if(!IS_OPEN.load(Ordering::Relaxed) && mouse_x_initial && mouse_y) {
+                            IS_OPEN.store(true, Ordering::Relaxed);
+                            println!("Mouse at edge, opening sidepanel");
                             let _ = app_handle.emit("mouse-at-edge", mouse_x_initial);
 
                             // Restore normal interaction
@@ -56,10 +64,6 @@ fn main() {
                             if let Err(e) = window_clone.set_focus() {
                                 eprintln!("Failed to set focus: {}", e);
                             }
-                            
-
-                            last_mouse_x_initial = mouse_x_initial; 
-                            last_mouse_y_initial = mouse_y;
                         }
                     }
                     Mouse::Error => {
