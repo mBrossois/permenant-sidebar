@@ -27,11 +27,35 @@ fn main() {
             let app_handle = app.handle().clone();
             let window = app.get_webview_window("main").unwrap();
             let window_clone = window.clone(); // clone before the thread
-            let monitor = window.current_monitor().unwrap().unwrap();
+            // Get the primary monitor 
+            let monitor = window.primary_monitor().unwrap().unwrap();
             let scale_factor = monitor.scale_factor();
             let sceen_width_no_scale = monitor.size().width as f64;
             let screen_width = sceen_width_no_scale / scale_factor;
 
+            // Get the focused monitor 
+            let monitor_focused = window.current_monitor().unwrap().unwrap();
+            let scale_factor_focused = monitor_focused.scale_factor();
+            let sceen_width_no_scale_focused = monitor_focused.size().width as f64;
+            let screen_width_focused = sceen_width_no_scale_focused / scale_factor_focused;
+
+            struct WindowPosition {
+                x: i32,
+                y: i32,
+            }
+
+            let window_position = if(scale_factor > scale_factor_focused) {
+                WindowPosition {
+                    x: ((sceen_width_no_scale - 320.0 * scale_factor) as i32) / scale_factor as i32,
+                    y: 280 / scale_factor as i32,
+                }
+            } else {
+                WindowPosition {
+                    x: (sceen_width_no_scale_focused - 320.0 * scale_factor_focused) as i32,
+                    y: 280,
+                }
+            };
+            
             window.set_always_on_top(true)?;
             window.set_ignore_cursor_events(true)?;
 
@@ -41,7 +65,6 @@ fn main() {
                 height: u32,
             }
             let size_side_panel = Size {width: 48, height: 316};
-            // set_window_position(&window_clone, &monitor, scale_factor, 2);
             loop {
                 match Mouse::get_mouse_position() {
                     Mouse::Position { x, y} => {
@@ -74,10 +97,9 @@ fn main() {
                 }
             });
 
-
             window.set_position(tauri::PhysicalPosition::new(
-                (sceen_width_no_scale - 320.0 * scale_factor) as i32,
-                280,
+                window_position.x,
+                window_position.y,
             ))?;
 
             window.on_window_event(move |event| {
