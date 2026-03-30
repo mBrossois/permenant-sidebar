@@ -1,5 +1,5 @@
 <script setup>
-import { ref, useTemplateRef } from "vue";
+import { ref, computed } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from '@tauri-apps/api/event';
 
@@ -17,13 +17,22 @@ async function closeSidebar() {
    sidebarAnimation.value = 'animate-sidepanel-out'
    await invoke("close_sidepanel")
 }
+
+const currentTime = ref(new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }))
+
+function updateTime() {
+  currentTime.value = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
+  window.requestAnimationFrame(updateTime)
+}
+
+window.requestAnimationFrame(updateTime)
 </script>
 
 <template>
   <main class="container" :class="sidebarAnimation">
     <div class="hover-bar"/>
     <div class="sidebar" @mouseleave="closeSidebar">
-      
+      <p class="time">{{ currentTime }}</p>
     </div>
   </main>
 </template>
@@ -33,7 +42,7 @@ async function closeSidebar() {
 </style>
 <style>
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Lily Script One', Inter, Avenir, Helvetica, Arial, sans-serif;
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
@@ -84,5 +93,12 @@ async function closeSidebar() {
 
 .container.animate-sidepanel-out .hover-bar {
   right: 0;
+}
+
+.time {
+  font-size: 32px;
+  color: #000000;
+  transform: rotate(90deg);
+  margin-top: 32px;
 }
 </style>
