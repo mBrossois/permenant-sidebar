@@ -64,7 +64,7 @@ fn main() {
                 width: u32,
                 height: u32,
             }
-            let size_side_panel = Size {width: 48, height: 316};
+            let size_side_panel = Size {width: 56, height: 316};
             loop {
                 match Mouse::get_mouse_position() {
                     Mouse::Position { x, y} => {

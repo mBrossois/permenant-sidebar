@@ -2,6 +2,7 @@
 import { ref, computed } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from '@tauri-apps/api/event';
+import stopwatchIcon from "./assets/img/stopwatch.svg";
 
 listen('mouse-at-edge', (event) => {
   openSidebar()
@@ -33,6 +34,12 @@ window.requestAnimationFrame(updateTime)
     <div class="hover-bar"/>
     <div class="sidebar" @mouseleave="closeSidebar">
       <p class="time">{{ currentTime }}</p>
+      <div class="buttons">
+        <button class="button"></button>
+        <button class="button">
+          <img :src="stopwatchIcon" alt="Stopwatch" height="32" width="32" />
+        </button>
+      </div>
     </div>
   </main>
 </template>
@@ -41,6 +48,10 @@ window.requestAnimationFrame(updateTime)
 
 </style>
 <style>
+* {
+  box-sizing: border-box;
+}
+
 :root {
   font-family: 'Lily Script One', Inter, Avenir, Helvetica, Arial, sans-serif;
   font-size: 16px;
@@ -55,6 +66,8 @@ window.requestAnimationFrame(updateTime)
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+
+  --blue-color-button: #00FFD9;
 }
 
 .hover-bar {
@@ -69,14 +82,19 @@ window.requestAnimationFrame(updateTime)
 
 .sidebar {
   position: absolute;
-  right: -50px;
+  right: -58px;
   top: 0;
-  width: 48px;
+  width: 56px;
   height: 316px;
   border-radius: 15px;
   background-color: #67FFDE;
   background: linear-gradient(120deg, #67FFDE, #FF851B);
   transition: right ease-in-out 200ms;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
 }
 
 .container.animate-sidepanel-in .sidebar {
@@ -84,7 +102,7 @@ window.requestAnimationFrame(updateTime)
 }
 
 .container.animate-sidepanel-out .sidebar {
-  right: -50px;
+  right: -58px;
 }
 
 .container.animate-sidepanel-in .hover-bar {
@@ -100,5 +118,32 @@ window.requestAnimationFrame(updateTime)
   color: #000000;
   transform: rotate(90deg);
   margin-top: 32px;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background-color: var(--blue-color-button);
+  border-radius: 5px;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  box-shadow: 2px 2px 2px 1px #0000001f;
+
+  transition: background-color 0.2s ease, outline 0.2s ease;
+  &:hover {
+    background-color: #00E6C3;
+    outline: 2px solid #000000;
+  }
 }
 </style>
