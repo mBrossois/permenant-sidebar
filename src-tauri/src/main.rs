@@ -9,8 +9,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 static IS_OPEN: AtomicBool = AtomicBool::new(false);
 
 #[tauri::command]
-fn close_sidepanel() {
+fn close_sidepanel(window: tauri::Window) {
     IS_OPEN.store(false, Ordering::Relaxed);
+    window.set_ignore_cursor_events(true);
     println!("Closing sidepanel");
 }
 

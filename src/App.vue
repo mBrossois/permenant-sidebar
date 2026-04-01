@@ -37,7 +37,7 @@ window.requestAnimationFrame(updateTime)
       <div class="buttons">
         <button class="button"></button>
         <button class="button">
-          <img :src="stopwatchIcon" alt="Stopwatch" height="32" width="32" />
+          <img :src="stopwatchIcon" alt="Stopwatch" height="24" width="24" />
         </button>
       </div>
     </div>
@@ -67,7 +67,7 @@ window.requestAnimationFrame(updateTime)
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
 
-  --blue-color-button: #00FFD9;
+  --orange-color-primary: #ff851b;
 }
 
 .hover-bar {
@@ -132,9 +132,9 @@ window.requestAnimationFrame(updateTime)
   justify-content: center;
   width: 40px;
   height: 40px;
-  background-color: var(--blue-color-button);
+  background-color: transparent;
   border-radius: 5px;
-  border: none;
+  border: 1px inset #00000029;
   padding: 0;
   margin: 0;
   cursor: pointer;
@@ -142,8 +142,8 @@ window.requestAnimationFrame(updateTime)
 
   transition: background-color 0.2s ease, outline 0.2s ease;
   &:hover {
-    background-color: #00E6C3;
-    outline: 2px solid #000000;
+    background-color: #ff851b40;
+    outline: 1px solid #000000b9;
   }
 }
 </style>
